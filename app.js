@@ -8,8 +8,9 @@ const AppState = {
   },
   logs: [], // Array of practice logs
   streak: 0,
-  
+
   // Save to LocalStorage and local workspace file
+  // Hello
   save() {
     localStorage.setItem('acousticflow_active_week', this.activeWeek);
     localStorage.setItem('acousticflow_sprint_mode', this.sprintMode);
@@ -33,33 +34,33 @@ const AppState = {
       },
       body: JSON.stringify(payload)
     })
-    .then(res => res.json())
-    .then(data => {
-      if (data.status === 'success') {
-        console.log("Successfully auto-saved to project file: " + data.file);
-      } else {
-        console.error("Auto-save server error:", data.message);
-      }
-    })
-    .catch(err => {
-      console.warn("Unable to auto-save to project workspace. Server may not be running.", err);
-    });
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          console.log("Successfully auto-saved to project file: " + data.file);
+        } else {
+          console.error("Auto-save server error:", data.message);
+        }
+      })
+      .catch(err => {
+        console.warn("Unable to auto-save to project workspace. Server may not be running.", err);
+      });
   },
 
   // Load from LocalStorage and fallback to server file if browser is empty
   load(callback) {
     const savedActiveWeek = localStorage.getItem('acousticflow_active_week');
     if (savedActiveWeek !== null) this.activeWeek = parseInt(savedActiveWeek, 10);
-    
+
     const savedSprintMode = localStorage.getItem('acousticflow_sprint_mode');
     if (savedSprintMode !== null) this.sprintMode = savedSprintMode === 'true';
-    
+
     const savedProgress = localStorage.getItem('acousticflow_progress');
     if (savedProgress) this.progress = JSON.parse(savedProgress);
-    
+
     const savedLogs = localStorage.getItem('acousticflow_logs');
     if (savedLogs) this.logs = JSON.parse(savedLogs);
-    
+
     this.calculateStreak();
 
     // Check if the browser storage is completely empty/fresh
@@ -77,14 +78,14 @@ const AppState = {
             if (serverData.progress !== undefined) this.progress = serverData.progress;
             if (serverData.logs !== undefined) this.logs = serverData.logs;
             this.calculateStreak();
-            
+
             // Sync to localStorage
             localStorage.setItem('acousticflow_active_week', this.activeWeek);
             localStorage.setItem('acousticflow_sprint_mode', this.sprintMode);
             localStorage.setItem('acousticflow_progress', JSON.stringify(this.progress));
             localStorage.setItem('acousticflow_logs', JSON.stringify(this.logs));
             localStorage.setItem('acousticflow_streak', this.streak);
-            
+
             console.log("Automatically restored state from local workspace file guitar_tracker_data.json.");
             if (callback) callback();
           }
@@ -101,13 +102,13 @@ const AppState = {
       this.streak = 0;
       return;
     }
-    
+
     // Extract unique dates in YYYY-MM-DD format
     const dates = [...new Set(this.logs.map(log => {
       const d = new Date(log.date);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }))].sort((a, b) => new Date(b) - new Date(a)); // Descending order (newest first)
-    
+
     if (dates.length === 0) {
       this.streak = 0;
       return;
@@ -115,20 +116,20 @@ const AppState = {
 
     const todayStr = getLocalDateString(new Date());
     const yesterdayStr = getLocalDateString(new Date(Date.now() - 86400000));
-    
+
     // Check if user practiced today or yesterday to maintain the streak
     if (dates[0] !== todayStr && dates[0] !== yesterdayStr) {
       this.streak = 0;
       return;
     }
-    
+
     let currentStreak = 1;
     for (let i = 0; i < dates.length - 1; i++) {
       const current = new Date(dates[i]);
       const next = new Date(dates[i + 1]);
       const diffTime = Math.abs(current - next);
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      
+
       if (diffDays === 1) {
         currentStreak++;
       } else if (diffDays > 1) {
@@ -276,7 +277,7 @@ class Metronome {
     this.lookahead = 25.0; // How frequently to call scheduler (in ms)
     this.scheduleAheadTime = 0.1; // How far ahead to schedule audio (in s)
     this.timerId = null;
-    
+
     // Tap tempo helpers
     this.tapTimes = [];
   }
@@ -289,7 +290,7 @@ class Metronome {
 
   startStop() {
     this.initAudio();
-    
+
     if (this.isPlaying) {
       this.stop();
     } else {
@@ -330,26 +331,26 @@ class Metronome {
       this.triggerVisualFlash(time);
       return;
     }
-    
+
     const osc = this.audioContext.createOscillator();
     const gainNode = this.audioContext.createGain();
-    
+
     osc.connect(gainNode);
     gainNode.connect(this.audioContext.destination);
-    
+
     // Downbeat has a higher pitch
     if (beatNumber === 0) {
       osc.frequency.value = 1000.0; // Hz
     } else {
       osc.frequency.value = 600.0; // Hz
     }
-    
+
     gainNode.gain.setValueAtTime(0.3, time);
     gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
-    
+
     osc.start(time);
     osc.stop(time + 0.1);
-    
+
     this.triggerVisualFlash(time);
   }
 
@@ -367,20 +368,20 @@ class Metronome {
   tapTempo() {
     const now = Date.now();
     this.tapTimes.push(now);
-    
+
     // Keep only last 4 taps
     if (this.tapTimes.length > 4) {
       this.tapTimes.shift();
     }
-    
+
     if (this.tapTimes.length > 1) {
       let totalDiff = 0;
       for (let i = 1; i < this.tapTimes.length; i++) {
-        totalDiff += (this.tapTimes[i] - this.tapTimes[i-1]);
+        totalDiff += (this.tapTimes[i] - this.tapTimes[i - 1]);
       }
       const avgDiff = totalDiff / (this.tapTimes.length - 1);
       const calculatedBpm = Math.round(60000 / avgDiff);
-      
+
       if (calculatedBpm >= 40 && calculatedBpm <= 220) {
         this.setBpm(calculatedBpm);
       }
@@ -391,7 +392,7 @@ class Metronome {
     this.bpm = Math.max(40, Math.min(220, value));
     document.getElementById('bpm-val').innerText = this.bpm;
     document.getElementById('bpm-range').value = this.bpm;
-    
+
     // If the active logger input is visible, update it too
     const logBpmInput = document.getElementById('log-bpm');
     if (logBpmInput) logBpmInput.value = this.bpm;
@@ -422,11 +423,11 @@ class PracticeTimer {
       this.isRunning = true;
       document.getElementById('btn-timer-start').innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
       document.getElementById('btn-timer-start').classList.replace('btn-primary', 'btn-secondary');
-      
+
       this.intervalId = setInterval(() => {
         this.timeLeft--;
         this.updateDisplay();
-        
+
         if (this.timeLeft <= 0) {
           this.complete();
         }
@@ -451,9 +452,9 @@ class PracticeTimer {
   updateDisplay() {
     const minutes = Math.floor(this.timeLeft / 60);
     const seconds = this.timeLeft % 60;
-    document.getElementById('timer-display').innerText = 
+    document.getElementById('timer-display').innerText =
       `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    
+
     // Animate Ring
     const ring = document.getElementById('timer-ring-fill');
     const circumference = 2 * Math.PI * 72; // r=72
@@ -464,14 +465,14 @@ class PracticeTimer {
   complete() {
     this.pause();
     document.getElementById('btn-timer-start').innerHTML = '<i class="fa-solid fa-play"></i> Start Timer';
-    
+
     // Play Bell Sound
     const bell = document.getElementById('timer-bell');
     if (bell) {
       bell.currentTime = 0;
       bell.play().catch(err => console.log("Audio play failed: ", err));
     }
-    
+
     alert("Practice session completed! Great job. Don't forget to log your session.");
   }
 }
@@ -513,23 +514,23 @@ class PatternSimulator {
       this.stop();
       return;
     }
-    
+
     this.isPlaying = true;
     this.currentStep = 0;
     document.getElementById('btn-play-pattern').innerHTML = '<i class="fa-solid fa-stop"></i> Stop Simulation';
     document.getElementById('btn-play-pattern').classList.replace('btn-primary', 'btn-secondary');
-    
+
     this.runStep();
   }
 
   runStep() {
     if (!this.isPlaying) return;
-    
+
     // Clear previous pulses
     document.querySelectorAll('.pulse-node').forEach(node => node.classList.remove('active'));
-    
+
     const currentStrings = this.stringSequence[this.currentStep];
-    
+
     if (Array.isArray(currentStrings)) {
       // Pinch pattern (multiple strings simultaneously)
       currentStrings.forEach(str => {
@@ -544,7 +545,7 @@ class PatternSimulator {
         node.classList.add('active');
       }
     }
-    
+
     this.currentStep = (this.currentStep + 1) % this.sequence.length;
     this.timerId = setTimeout(() => this.runStep(), 400); // 400ms per note
   }
@@ -574,26 +575,26 @@ const patternSimInstance = new PatternSimulator();
 function renderChordDiagram(chordName) {
   const target = document.getElementById('chord-diagram-display');
   if (!target) return;
-  
+
   const chord = CHORD_LIBRARY[chordName];
   if (!chord) {
     target.innerHTML = `<p class="text-secondary">Chord diagram not found.</p>`;
     return;
   }
-  
+
   // Create SVG string representation
   // 6 strings, 5 frets
   let svg = `<svg class="chord-svg" viewBox="0 0 100 130">`;
-  
+
   // Nut line
   svg += `<line class="nut-line" x1="15" y1="18" x2="85" y2="18" />`;
-  
+
   // Frets lines (Fret 1 to 5)
   for (let f = 1; f <= 5; f++) {
     const y = 18 + f * 20;
     svg += `<line class="fret-line" x1="15" y1="${y}" x2="85" y2="${y}" />`;
   }
-  
+
   // Strings lines (1 to 6, left to right: Low E to High E)
   // 6 strings: String 6 (x=15), String 5 (x=29), String 4 (x=43), String 3 (x=57), String 2 (x=71), String 1 (x=85)
   const getStringX = (s) => {
@@ -601,12 +602,12 @@ function renderChordDiagram(chordName) {
     // Visual layout: Low E (6) on the left, High E (1) on the right
     return 15 + (6 - s) * 14;
   };
-  
+
   for (let s = 1; s <= 6; s++) {
     const x = getStringX(s);
     svg += `<line class="string-line" x1="${x}" y1="18" x2="${x}" y2="118" />`;
   }
-  
+
   // Add muting/open symbols above nut
   // chord.muted is array of 0-indexed string numbers where 0=Low E (6), 1=A (5), etc.
   // We match chord library mapping: s index: 1-indexed, s=1 (High E), s=6 (Low E)
@@ -616,7 +617,7 @@ function renderChordDiagram(chordName) {
   // Let's draw:
   // Muted: Draw red 'X'
   // Open: Draw green 'O'
-  
+
   // Draw open symbols
   if (chord.open) {
     chord.open.forEach(s => {
@@ -624,7 +625,7 @@ function renderChordDiagram(chordName) {
       svg += `<circle class="chord-open" cx="${x}" cy="8" r="3" />`;
     });
   }
-  
+
   // Draw muted symbols
   // Low E is s=6. Let's trace muted values:
   // Am: muted [0] represents s=6. Let's make it easy: mapping is:
@@ -634,10 +635,10 @@ function renderChordDiagram(chordName) {
     chord.muted.forEach(idx => {
       const s = 6 - idx; // 6 - 0 = 6
       const x = getStringX(s);
-      svg += `<path class="chord-mute" d="M${x-3},5 L${x+3},11 M${x+3},5 L${x-3},11" />`;
+      svg += `<path class="chord-mute" d="M${x - 3},5 L${x + 3},11 M${x + 3},5 L${x - 3},11" />`;
     });
   }
-  
+
   // Draw fingers (dots on the frets)
   if (chord.fingers) {
     chord.fingers.forEach(f => {
@@ -645,14 +646,14 @@ function renderChordDiagram(chordName) {
       // f.fret is 1-indexed fret number
       const x = getStringX(f.string);
       const y = 18 + (f.fret * 20) - 10; // Center in the fret space
-      
+
       svg += `<circle class="finger-dot" cx="${x}" cy="${y}" r="6" />`;
       svg += `<text class="finger-text" x="${x}" y="${y}">${f.label}</text>`;
     });
   }
-  
+
   svg += `</svg>`;
-  
+
   // Display chord name and simple visual explanation
   let infoHtml = `
     <div class="text-center">
@@ -661,13 +662,13 @@ function renderChordDiagram(chordName) {
       <p class="text-secondary text-sm mt-2">
         ${chord.muted.includes(0) ? "Mute Low E string. " : ""}
         ${chord.open.map(s => {
-          const names = ['High E', 'B', 'G', 'D', 'A', 'Low E'];
-          return names[s-1];
-        }).join(', ')} strings are played open.
+    const names = ['High E', 'B', 'G', 'D', 'A', 'Low E'];
+    return names[s - 1];
+  }).join(', ')} strings are played open.
       </p>
     </div>
   `;
-  
+
   target.innerHTML = infoHtml;
 }
 
@@ -677,13 +678,13 @@ const AppController = {
   renderChordSelector() {
     const container = document.querySelector('.chord-selector');
     if (!container) return;
-    
+
     const chords = Object.keys(CHORD_LIBRARY);
     container.innerHTML = chords.map((chord) => {
       const activeClass = chord === 'Am' ? 'active' : '';
       return `<button class="chord-btn ${activeClass}" data-chord="${chord}">${chord}</button>`;
     }).join('');
-    
+
     container.querySelectorAll('.chord-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         container.querySelectorAll('.chord-btn').forEach(b => b.classList.remove('active'));
@@ -702,13 +703,13 @@ const AppController = {
     });
     this.bindEvents();
     this.renderAll();
-    
+
     // Set active tab
     this.switchTab('dashboard');
-    
+
     // Initialise pattern simulator
     patternSimInstance.setPattern('A');
-    
+
     // Render default chord
     renderChordDiagram('Am');
   },
@@ -721,18 +722,18 @@ const AppController = {
         this.switchTab(tab);
       });
     });
-    
+
     // Sprint Mode toggle
     const sprintCheckbox = document.getElementById('sprint-mode-checkbox');
     sprintCheckbox.checked = AppState.sprintMode;
     sprintCheckbox.addEventListener('change', (e) => {
       AppState.sprintMode = e.target.checked;
-      
+
       // If active week falls outside sprint range (index > 11), reset it to week 12 (index 11)
       if (AppState.sprintMode && AppState.activeWeek > 11) {
         AppState.activeWeek = 11;
       }
-      
+
       AppState.save();
       this.renderAll();
     });
@@ -741,7 +742,7 @@ const AppController = {
     document.getElementById('btn-play-metronome').addEventListener('click', () => {
       metronomeInstance.startStop();
     });
-    
+
     document.getElementById('btn-tap-tempo').addEventListener('click', () => {
       metronomeInstance.tapTempo();
     });
@@ -806,7 +807,7 @@ const AppController = {
       // Load current active week drills into practice logger before jumping
       document.getElementById('log-week').value = AppState.activeWeek;
       this.renderLoggerDrills(AppState.activeWeek);
-      
+
       this.switchTab('practice');
     });
 
@@ -957,7 +958,7 @@ const AppController = {
 
     // Collect all core drills for check list
     const cores = [];
-    
+
     // Fingerstyle Cores
     weekData.drills.fingerstyle.core.forEach((drill, idx) => {
       cores.push({ type: 'fingerstyle_core', index: idx, label: `[Fingerstyle] ${drill}` });
@@ -981,18 +982,18 @@ const AppController = {
 
       const itemEl = document.createElement('div');
       itemEl.className = `checklist-item ${isChecked ? 'checked' : ''}`;
-      
+
       const checkInput = document.createElement('input');
       checkInput.type = 'checkbox';
       checkInput.checked = isChecked;
-      
+
       // Update check click
       itemEl.addEventListener('click', (e) => {
         // Prevent default double triggering if checkbox was clicked
         if (e.target !== checkInput) {
           checkInput.checked = !checkInput.checked;
         }
-        
+
         AppState.progress.checkedTasks[key] = checkInput.checked;
         AppState.save();
         this.renderAll();
@@ -1009,7 +1010,7 @@ const AppController = {
     // Update progress circle on dashboard
     const percentage = cores.length > 0 ? Math.round((completedCount / cores.length) * 100) : 0;
     document.getElementById('dash-week-progress-text').innerText = `${percentage}%`;
-    
+
     const circle = document.getElementById('dash-week-progress-circle');
     const circumference = 2 * Math.PI * 34; // r=34
     const offset = circumference - (percentage / 100) * circumference;
@@ -1035,7 +1036,7 @@ const AppController = {
         const row = document.createElement('tr');
         const logDate = new Date(log.date);
         const dateStr = logDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        
+
         row.innerHTML = `
           <td><strong>${dateStr}</strong></td>
           <td><span class="week-cell">Week ${parseInt(log.week, 10) + 1}</span></td>
@@ -1051,24 +1052,24 @@ const AppController = {
   renderTimelineWeeksList() {
     const container = document.getElementById('weeks-list-container');
     container.innerHTML = '';
-    
+
     const limit = AppState.sprintMode ? 12 : 26;
-    
+
     for (let i = 0; i < limit; i++) {
       const weekData = guitarPlan[i];
       const isSelected = AppState.activeWeek === i;
       const isCompleted = AppState.progress.completedWeeks[i] === true;
-      
+
       const node = document.createElement('div');
       node.className = `week-node ${isSelected ? 'active' : ''} ${isCompleted ? 'completed' : ''}`;
       node.setAttribute('data-index', i);
-      
+
       node.addEventListener('click', () => {
         AppState.activeWeek = i;
         AppState.save();
         this.renderAll();
       });
-      
+
       node.innerHTML = `
         <div class="week-node-left">
           <span class="week-num">Week ${weekData.week} ${isCompleted ? '<i class="fa-solid fa-circle-check"></i>' : ''}</span>
@@ -1078,7 +1079,7 @@ const AppController = {
           ${isSelected ? '<i class="fa-solid fa-chevron-right text-amber"></i>' : ''}
         </div>
       `;
-      
+
       container.appendChild(node);
     }
   },
@@ -1105,7 +1106,7 @@ const AppController = {
     const makeChecklist = (targetElId, drillsArr, typePrefix) => {
       const targetEl = document.getElementById(targetElId);
       targetEl.innerHTML = '';
-      
+
       if (!drillsArr || drillsArr.length === 0) {
         targetEl.innerHTML = '<p class="text-secondary text-sm">No exercises for this category.</p>';
         return;
@@ -1117,11 +1118,11 @@ const AppController = {
 
         const itemEl = document.createElement('div');
         itemEl.className = `checklist-item ${isChecked ? 'checked' : ''}`;
-        
+
         const checkInput = document.createElement('input');
         checkInput.type = 'checkbox';
         checkInput.checked = isChecked;
-        
+
         itemEl.addEventListener('click', (e) => {
           if (e.target !== checkInput) {
             checkInput.checked = !checkInput.checked;
@@ -1159,7 +1160,7 @@ const AppController = {
     // Render Ready to Advance Checklist
     const advanceContainer = document.getElementById('week-advance-criteria');
     advanceContainer.innerHTML = '';
-    
+
     let allAdvanceMet = true;
     weekData.readyToAdvance.forEach((crit, idx) => {
       const key = `week_${weekIdx}_advance_${idx}`;
@@ -1170,11 +1171,11 @@ const AppController = {
 
       const itemEl = document.createElement('div');
       itemEl.className = `checklist-item ${isChecked ? 'checked' : ''}`;
-      
+
       const checkInput = document.createElement('input');
       checkInput.type = 'checkbox';
       checkInput.checked = isChecked;
-      
+
       itemEl.addEventListener('click', (e) => {
         if (e.target !== checkInput) {
           checkInput.checked = !checkInput.checked;
@@ -1195,7 +1196,7 @@ const AppController = {
     // Handle button action
     const btnAdvance = document.getElementById('btn-advance-week');
     btnAdvance.disabled = !allAdvanceMet;
-    
+
     // Check if it is already completed
     const isCompleted = AppState.progress.completedWeeks[weekIdx] === true;
     if (isCompleted) {
@@ -1211,16 +1212,16 @@ const AppController = {
   advanceWeek() {
     const currentIdx = AppState.activeWeek;
     AppState.progress.completedWeeks[currentIdx] = true;
-    
+
     const maxWeeks = AppState.sprintMode ? 12 : 26;
-    
+
     if (currentIdx < maxWeeks - 1) {
       AppState.activeWeek = currentIdx + 1;
       alert(`Congratulations! You have completed Week ${currentIdx + 1}. Moving to Week ${currentIdx + 2}.`);
     } else {
       alert(`AMAZING! You have completed the final week of your current timeline path! Keep practicing and revisiting your target songs.`);
     }
-    
+
     AppState.save();
     this.renderAll();
   },
@@ -1229,7 +1230,7 @@ const AppController = {
     const select = document.getElementById('log-week');
     const prevVal = select.value;
     select.innerHTML = '';
-    
+
     const limit = AppState.sprintMode ? 12 : 26;
     for (let i = 0; i < limit; i++) {
       const opt = document.createElement('option');
@@ -1237,7 +1238,7 @@ const AppController = {
       opt.innerText = `Week ${i + 1}: ${guitarPlan[i].title}`;
       select.appendChild(opt);
     }
-    
+
     // Restore value
     if (prevVal !== "" && parseInt(prevVal, 10) < limit) {
       select.value = prevVal;
@@ -1249,21 +1250,21 @@ const AppController = {
   renderLoggerDrills(weekIdx) {
     const container = document.getElementById('log-drills-checklist');
     container.innerHTML = '';
-    
+
     const weekData = guitarPlan[weekIdx];
     if (!weekData) return;
-    
+
     const addDrillRow = (text) => {
       const label = document.createElement('label');
       label.className = 'checkbox-group-item';
-      
+
       const input = document.createElement('input');
       input.type = 'checkbox';
       input.value = text;
-      
+
       const span = document.createElement('span');
       span.innerText = text;
-      
+
       label.appendChild(input);
       label.appendChild(span);
       container.appendChild(label);
@@ -1282,13 +1283,13 @@ const AppController = {
     const durationVal = parseInt(document.getElementById('log-duration').value, 10) || 15;
     const bpmVal = parseInt(document.getElementById('log-bpm').value, 10) || null;
     const notesVal = document.getElementById('log-notes').value.trim();
-    
+
     // Drills selected
     const checkedDrills = [];
     document.querySelectorAll('#log-drills-checklist input:checked').forEach(c => {
       checkedDrills.push(c.value);
     });
-    
+
     const newLog = {
       id: 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
       date: new Date().toISOString(),
@@ -1298,9 +1299,9 @@ const AppController = {
       drills: checkedDrills,
       notes: notesVal
     };
-    
+
     AppState.logs.push(newLog);
-    
+
     // Auto check matching drills in checkedTasks state to save steps for the user!
     const weekData = guitarPlan[weekVal];
     // We can auto-check checkboxes in active state if user logs them
@@ -1330,15 +1331,15 @@ const AppController = {
 
     AppState.save();
     this.renderAll();
-    
+
     // Reset inputs
     document.getElementById('log-duration').value = 15;
     document.getElementById('log-bpm').value = '';
     document.getElementById('log-notes').value = '';
-    
+
     // Clear selection
     document.querySelectorAll('#log-drills-checklist input').forEach(c => c.checked = false);
-    
+
     alert("Practice session logged successfully! Your stats and streak have been updated.");
     this.switchTab('logs');
   },
@@ -1346,27 +1347,27 @@ const AppController = {
   renderLogsList() {
     const tbody = document.getElementById('logs-history-tbody');
     tbody.innerHTML = '';
-    
+
     const sortedLogs = [...AppState.logs].sort((a, b) => new Date(b.date) - new Date(a.date));
-    
+
     if (sortedLogs.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" class="text-center text-secondary py-4">No sessions logged yet. Log your first session under the Practice tab!</td></tr>`;
       return;
     }
-    
+
     sortedLogs.forEach(log => {
       const row = document.createElement('tr');
-      
+
       const logDate = new Date(log.date);
-      const dateStr = logDate.toLocaleDateString(undefined, { 
-        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+      const dateStr = logDate.toLocaleDateString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-      
+
       const weekNum = parseInt(log.week, 10) + 1;
-      const drillsText = log.drills && log.drills.length > 0 
-        ? log.drills.map(d => `<span class="badge" style="font-size: 0.65rem; padding: 0.1rem 0.3rem; margin: 0.1rem; text-transform:none;">${d.split(']')[0] + ']'}</span>`).join('') 
+      const drillsText = log.drills && log.drills.length > 0
+        ? log.drills.map(d => `<span class="badge" style="font-size: 0.65rem; padding: 0.1rem 0.3rem; margin: 0.1rem; text-transform:none;">${d.split(']')[0] + ']'}</span>`).join('')
         : '&mdash;';
-      
+
       row.innerHTML = `
         <td><strong>${dateStr}</strong></td>
         <td><span class="week-cell">Week ${weekNum}</span></td>
@@ -1382,7 +1383,7 @@ const AppController = {
           </button>
         </td>
       `;
-      
+
       row.querySelector('.btn-delete-log').addEventListener('click', (e) => {
         if (confirm("Are you sure you want to delete this practice log? Your streak and stats will recalculate.")) {
           this.deleteLog(log.id);
@@ -1406,7 +1407,7 @@ const AppController = {
       progress: AppState.progress,
       logs: AppState.logs
     }, null, 2));
-    
+
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute("download", "acousticflow_guitar_backup.json");
@@ -1418,17 +1419,17 @@ const AppController = {
   importState(event) {
     const file = event.target.files[0];
     if (!file) return;
-    
+
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
         const imported = JSON.parse(e.target.result);
-        
+
         if (imported.activeWeek !== undefined) AppState.activeWeek = parseInt(imported.activeWeek, 10);
         if (imported.sprintMode !== undefined) AppState.sprintMode = !!imported.sprintMode;
         if (imported.progress !== undefined) AppState.progress = imported.progress;
         if (imported.logs !== undefined) AppState.logs = imported.logs;
-        
+
         AppState.save();
         this.renderAll();
         alert("Guitar tracker data imported successfully!");
