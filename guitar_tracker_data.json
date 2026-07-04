@@ -1,0 +1,66 @@
+{
+  "activeWeek": 1,
+  "sprintMode": true,
+  "progress": {
+    "checkedTasks": {
+      "week_0_fingerstyle_core_0": true,
+      "week_0_fingerstyle_core_1": true,
+      "week_0_fingerstyle_bonus_0": true,
+      "week_0_strumming_core_0": true,
+      "week_0_strumming_core_1": true,
+      "week_0_ear_core_0": true,
+      "week_0_strumming_bonus_0": true,
+      "week_0_advance_0": true,
+      "week_0_advance_1": true
+    },
+    "completedWeeks": {
+      "0": true
+    }
+  },
+  "logs": [
+    {
+      "id": "log_1781930841006_x4nkt",
+      "date": "2026-06-20T04:47:21.006Z",
+      "week": 0,
+      "duration": 15,
+      "bpm": null,
+      "drills": [
+        "[Finger Core] Place p-i-m-a on a single open chord (tr...",
+        "[Finger Core] Move Pattern A across a simple 2-chord l..."
+      ],
+      "notes": ""
+    },
+    {
+      "id": "log_1781935707869_bc37t",
+      "date": "2026-06-20T06:08:27.869Z",
+      "week": 0,
+      "duration": 15,
+      "bpm": null,
+      "drills": [],
+      "notes": ""
+    },
+    {
+      "id": "log_1782236095330_1wdwi",
+      "date": "2026-06-23T17:34:55.330Z",
+      "week": 0,
+      "duration": 15,
+      "bpm": null,
+      "drills": [
+        "[Strum Core] Metronome at 70 bpm: straight down-strum..."
+      ],
+      "notes": ""
+    },
+    {
+      "id": "log_1782442203883_4xzm1",
+      "date": "2026-06-26T02:50:03.883Z",
+      "week": 0,
+      "duration": 15,
+      "bpm": 90,
+      "drills": [
+        "[Strum Core] Add basic down-up alternating strumming ...",
+        "[Strum Bonus] Try the same pattern at 90 bpm...."
+      ],
+      "notes": "The pattern shown is:\n\nD - DU - UDU\n\nWhere:\n\nD = Down strum\nU = Up strum\nThe spaces indicate where you don't strum (rests).\n\nAssume a standard 4/4 metronome counting:\n\n1 & 2 & 3 & 4 &\n\nPlay it like this:\n\nCount\tAction\n1\tD ↓\n&\tRest\n2\tD ↓\n&\tU ↑\n3\tRest\n&\tU ↑\n4\tD ↓\n&\tU ↑\n\nSo the rhythm is:\n\n1 & 2 & 3 & 4 &\nD - D U - U D U\n\nWith a metronome\n\nSet the metronome to a slow tempo (60-70 BPM).\n\nFor every click:\n\nClick 1     Click 2     Click 3     Click 4\n↓           ↓ ↑         ↑           ↓ ↑\n\nOr count aloud:\n\n\"Down ... Down Up ... Up Down Up\"\n\nThe important part is to keep your strumming hand moving down-up-down-up continuously, even when you're not hitting the strings on the rests. That keeps the rhythm even and makes this pattern feel natural.\n\nA common motion would look like:\n\n1   &   2   &   3   &   4   &\nD   -   D   U   -   U   D   U\n↓   ↑   ↓   ↑   ↓   ↑   ↓   ↑\n(hit)   (hit)(hit)    (hit)(hit)(hit)\n\nNotice your hand still moves on the skipped beats; you just miss the strings. That's the secret to making this strumming pattern sound smooth."
+    }
+  ]
+}

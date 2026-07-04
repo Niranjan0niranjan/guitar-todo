@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AcousticFlow</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff9d00'%3E%3Cpath d='M12 2c-.55 0-1 .45-1 1v2.24l-3.23 3.23c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0L11 8.07V15c0 1.1-.9 2-2 2h-.17c-.55 0-1 .45-1 1v2c0 1.1.9 2 2 2h8.34c2.57 0 4.66-2.09 4.66-4.66V15c0-1.1-.9-2-2-2h-3v-4.93l1.82-1.82c.39-.39.39-1.02 0-1.41-.39-.39-1.02-.39-1.41 0L13 6.66V3c0-.55-.45-1-1-1zm-1 8.24l-1.41-1.41L8.17 10l1.41 1.41 1.42-1.17zm4.24 4.24L13.83 13l-1.41 1.41 1.41 1.41 1.41-1.58z'/%3E%3C/svg%3E">
+
+  <!-- SEO & Meta Tags -->
+  <meta name="description"
+    content="A premium interactive tracker for fingerstyle, strumming, and ear-training guitar routines. Custom designed for 12-week sprints and 6-month timelines.">
+  <meta name="author" content="Antigravity AI">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- App Shell -->
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fa-solid fa-guitar logo-icon"></i>
+          <span class="logo-text">Acoustic<span>Flow</span></span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+          <i class="fa-solid fa-chart-simple"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="timeline" id="nav-timeline">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Learning Path</span>
+        </button>
+        <button class="nav-itemHighlight" data-tab="practice" id="nav-practice">
+          <i class="fa-solid fa-play"></i>
+          <span>Practice Room</span>
+        </button>
+        <button class="nav-item" data-tab="toolkit" id="nav-toolkit">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Guitar Toolkit</span>
+        </button>
+        <button class="nav-item" data-tab="logs" id="nav-logs">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Practice Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sprint-toggle-container">
+          <div class="toggle-label">
+            <span class="main-label">Sprint Mode</span>
+            <span class="sub-label">Focus on Weeks 1–12</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="sprint-mode-checkbox">
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      <header class="app-header">
+        <div class="header-left-group">
+          <div class="header-logo-container">
+            <i class="fa-solid fa-guitar header-logo-icon"></i>
+          </div>
+          <div class="header-left">
+            <h1 id="view-title">Dashboard</h1>
+            <p class="view-subtitle" id="view-subtitle">Welcome back! Keep up the practice streak.</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Overall Progress Ring/Bar -->
+          <div class="progress-widget">
+            <div class="progress-info">
+              <span class="progress-label">Total Plan Progress</span>
+              <span class="progress-percent" id="overall-progress-text">0%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="overall-progress-bar"></div>
+            </div>
+          </div>
+
+          <!-- Streak Badge -->
+          <div class="stats-badge streak-badge" title="Consecutive Practice Days">
+            <i class="fa-solid fa-fire text-amber"></i>
+            <span id="streak-count">0</span> Days
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-viewport">
+
+        <!-- DASHBOARD VIEW -->
+        <section class="view-section active" id="view-dashboard">
+          <div class="grid-layout cols-3">
+
+            <!-- CURRENT WEEK WIDGET (Span 2) -->
+            <div class="card span-2 highlight-card">
+              <div class="card-header">
+                <div>
+                  <span class="badge" id="dash-month-tag">Month 1</span>
+                  <h2 id="dash-week-title">Week 1: Right-hand independence</h2>
+                </div>
+                <button class="btn btn-primary btn-sm" id="dash-start-practice-btn">
+                  <i class="fa-solid fa-play"></i> Start Practice
+                </button>
+              </div>
+              <div class="card-body">
+                <p class="text-secondary mb-4" id="dash-week-theme">Theme: Right-hand control baseline drills.</p>
+
+                <div class="dashboard-progress-row">
+                  <div class="progress-circle-container">
+                    <svg class="progress-circle" width="80" height="80">
+                      <circle class="circle-bg" cx="40" cy="40" r="34"></circle>
+                      <circle class="circle-fill" id="dash-week-progress-circle" cx="40" cy="40" r="34"
+                        stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
+                    </svg>
+                    <div class="progress-circle-value" id="dash-week-progress-text">0%</div>
+                  </div>
+
+                  <div class="weekly-summary-stats">
+                    <div class="stat-item">
+                      <span class="value" id="dash-week-time-spent">0m</span>
+                      <span class="label">Practiced This Week</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="value" id="dash-week-todo-count">0/5</span>
+                      <span class="label">Tasks Completed</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="quick-tasks-container">
+                  <h3>Today's Core Drills</h3>
+                  <div class="checklist" id="dash-quick-checklist">
+                    <!-- Dynamic Checklist items -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STATS OVERVIEW -->
+            <div class="card">
+              <div class="card-header">
+                <h2>Practice Stats</h2>
+              </div>
+              <div class="card-body flex-col gap-4">
+                <div class="stat-box">
+                  <div class="stat-box-icon bg-amber-soft">
+                    <i class="fa-solid fa-clock text-amber"></i>
+                  </div>
+                  <div class="stat-box-info">
+                    <span class="value" id="stats-total-time">0 hrs</span>
+                    <span class="label">Total Practice Time</span>
+                  </div>
+                </div>
+
+                <div class="stat-box">
+                  <div class="stat-box-icon bg-blue-soft">
+                    <i class="fa-solid fa-guitar text-blue"></i>
+                  </div>
+                  <div class="stat-box-info">
+                    <span class="value" id="stats-total-sessions">0</span>
+                    <span class="label">Sessions Logged</span>
+                  </div>
+                </div>
+
+                <div class="stat-box">
+                  <div class="stat-box-icon bg-green-soft">
+                    <i class="fa-solid fa-music text-green"></i>
+                  </div>
+                  <div class="stat-box-info">
+                    <span class="value" id="stats-songs-mastered">0</span>
+                    <span class="label">Practice Songs Met</span>
+                  </div>
+                </div>
+
+                <!-- Recovery Rule Card -->
+                <div class="alert-box alert-info mt-2">
+                  <div class="alert-icon"><i class="fa-solid fa-circle-info"></i></div>
+                  <div class="alert-content">
+                    <h4>Missed Days Recovery Rule</h4>
+                    <p id="recovery-rule-text">Missed 1-2 days? Just resume. Missed 3-6 days? Practice last week's core
+                      drills as a refresher.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RECENT SESSION LOGS & TOOLKIT QUICK ACCESS -->
+          <div class="grid-layout cols-3 mt-6">
+            <div class="card span-2">
+              <div class="card-header">
+                <h2>Recent Practice Log</h2>
+                <button class="btn btn-secondary btn-sm" id="dash-view-all-logs-btn">View All</button>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Duration</th>
+                        <th>Week</th>
+                        <th>BPM</th>
+                        <th>Focus/Notes</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-recent-logs-tbody">
+                      <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">No practice sessions logged yet. Grab
+                          your guitar!</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- QUICK REFERENCE CARD -->
+            <div class="card">
+              <div class="card-header">
+                <h2>PIMA Guide</h2>
+              </div>
+              <div class="card-body">
+                <div class="pima-graphic">
+                  <div class="pima-finger" data-finger="p">
+                    <span class="key">p</span>
+                    <span class="name">Thumb</span>
+                    <span class="desc">Bass (E, A, D)</span>
+                  </div>
+                  <div class="pima-finger" data-finger="i">
+                    <span class="key">i</span>
+                    <span class="name">Index</span>
+                    <span class="desc">G String</span>
+                  </div>
+                  <div class="pima-finger" data-finger="m">
+                    <span class="key">m</span>
+                    <span class="name">Middle</span>
+                    <span class="desc">B String</span>
+                  </div>
+                  <div class="pima-finger" data-finger="a">
+                    <span class="key">a</span>
+                    <span class="name">Ring</span>
+                    <span class="desc">High E String</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TIMELINE VIEW -->
+        <section class="view-section" id="view-timeline">
+          <div class="timeline-container">
+
+            <!-- Left Weeks list -->
+            <aside class="weeks-timeline-list">
+              <div class="timeline-scroll" id="weeks-list-container">
+                <!-- Dynamic Week Nodes -->
+              </div>
+            </aside>
+
+            <!-- Right Detail Panel -->
+            <div class="week-detail-panel">
+              <div class="week-detail-header" id="week-detail-header">
+                <!-- Dynamic Header -->
+                <div class="skeleton-line w-50 h-2"></div>
+                <div class="skeleton-line w-75 h-3 mt-2"></div>
+              </div>
+
+              <div class="prereq-banner" id="week-prereq-banner">
+                <!-- Dynamic Prerequisite -->
+              </div>
+
+              <div class="week-content-grid">
+
+                <!-- DRILLS CHECKLIST -->
+                <div class="week-drills-col">
+                  <!-- Fingerstyle drills -->
+                  <div class="card mb-4 drill-card" id="card-fingerstyle">
+                    <div class="card-header">
+                      <h3><i class="fa-solid fa-hand-back-fist text-amber"></i> Fingerstyle Drills</h3>
+                    </div>
+                    <div class="card-body">
+                      <div class="checklist-section">
+                        <h4>CORE</h4>
+                        <div class="checklist" id="week-fingerstyle-core"></div>
+                      </div>
+                      <div class="checklist-section mt-4">
+                        <h4>BONUS</h4>
+                        <div class="checklist" id="week-fingerstyle-bonus"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Strumming drills -->
+                  <div class="card mb-4 drill-card" id="card-strumming">
+                    <div class="card-header">
+                      <h3><i class="fa-solid fa-align-justify text-blue"></i> Strumming Drills</h3>
+                    </div>
+                    <div class="card-body">
+                      <div class="checklist-section">
+                        <h4>CORE</h4>
+                        <div class="checklist" id="week-strumming-core"></div>
+                      </div>
+                      <div class="checklist-section mt-4">
+                        <h4>BONUS</h4>
+                        <div class="checklist" id="week-strumming-bonus"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Ear Training -->
+                  <div class="card drill-card" id="card-ear-training">
+                    <div class="card-header">
+                      <h3><i class="fa-solid fa-ear-listen text-green"></i> Ear Training</h3>
+                    </div>
+                    <div class="card-body">
+                      <div class="checklist" id="week-ear-training"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SIDE INFO & ADVANCEMENT -->
+                <div class="week-info-col">
+
+                  <!-- SONG CARD -->
+                  <div class="card mb-4 practice-song-card" id="week-song-card">
+                    <div class="card-header">
+                      <h3><i class="fa-solid fa-music text-amber"></i> Practice Song</h3>
+                    </div>
+                    <div class="card-body">
+                      <h4 class="song-title" id="song-title">Song Title</h4>
+                      <p class="song-artist" id="song-artist">Artist</p>
+                      <p class="song-description" id="song-description">Description and learning tips.</p>
+                    </div>
+                  </div>
+
+                  <!-- READY TO ADVANCE CRITERIA -->
+                  <div class="card highlight-card" id="week-advance-card">
+                    <div class="card-header">
+                      <h3><i class="fa-solid fa-circle-check text-green"></i> Ready to Advance?</h3>
+                    </div>
+                    <div class="card-body">
+                      <p class="text-secondary text-sm mb-4">Complete these criteria before moving to the next week's
+                        materials:</p>
+                      <div class="checklist" id="week-advance-criteria">
+                        <!-- Checklist items -->
+                      </div>
+
+                      <button class="btn btn-success w-full mt-4" id="btn-advance-week" disabled>
+                        <i class="fa-solid fa-circle-chevron-right"></i> Advance to Next Week
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- PRACTICE ROOM VIEW -->
+        <section class="view-section" id="view-practice">
+          <div class="grid-layout cols-3">
+
+            <!-- METRONOME & TIMER CONTROLS (Span 2) -->
+            <div class="span-2 flex-col gap-6">
+
+              <!-- METRONOME CARD -->
+              <div class="card metronome-card">
+                <div class="card-header">
+                  <h2><i class="fa-solid fa-gauge-simple-high text-amber"></i> Professional Metronome</h2>
+                  <div class="metronome-visual" id="metronome-flash"></div>
+                </div>
+                <div class="card-body">
+                  <div class="metronome-interface">
+                    <div class="bpm-display-container">
+                      <button class="bpm-adj-btn" id="bpm-minus"><i class="fa-solid fa-minus"></i></button>
+                      <div class="bpm-readout">
+                        <span class="bpm-value" id="bpm-val">70</span>
+                        <span class="bpm-unit">BPM</span>
+                      </div>
+                      <button class="bpm-adj-btn" id="bpm-plus"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+
+                    <input type="range" class="bpm-slider" id="bpm-range" min="40" max="220" value="70">
+
+                    <div class="metronome-buttons">
+                      <button class="btn btn-secondary" id="btn-tap-tempo">
+                        <i class="fa-solid fa-fingerprint"></i> Tap Tempo
+                      </button>
+
+                      <button class="btn btn-primary btn-lg" id="btn-play-metronome">
+                        <i class="fa-solid fa-play"></i> Start Click
+                      </button>
+
+                      <button class="btn btn-secondary btn-icon-only" id="btn-mute-metronome" title="Mute click audio">
+                        <i class="fa-solid fa-volume-high"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PRACTICE TIMER CARD -->
+              <div class="card timer-card">
+                <div class="card-header">
+                  <h2><i class="fa-solid fa-stopwatch text-blue"></i> Practice Timer</h2>
+                </div>
+                <div class="card-body flex-row justify-between align-center gap-6">
+
+                  <div class="timer-display-container">
+                    <svg class="timer-ring" width="160" height="160">
+                      <circle class="ring-bg" cx="80" cy="80" r="72"></circle>
+                      <circle class="ring-fill" id="timer-ring-fill" cx="80" cy="80" r="72" stroke-dasharray="452.4"
+                        stroke-dashoffset="452.4"></circle>
+                    </svg>
+                    <div class="timer-digits" id="timer-display">05:00</div>
+                  </div>
+
+                  <div class="timer-controls flex-col gap-3 flex-grow">
+                    <div class="timer-presets">
+                      <button class="preset-btn active" data-time="300">5 Min</button>
+                      <button class="preset-btn" data-time="480">8 Min</button>
+                      <button class="preset-btn" data-time="600">10 Min</button>
+                      <button class="preset-btn" data-time="720">12 Min</button>
+                      <button class="preset-btn" data-time="180">3 Min</button>
+                    </div>
+
+                    <div class="flex-row gap-2 mt-2">
+                      <button class="btn btn-primary flex-grow" id="btn-timer-start">
+                        <i class="fa-solid fa-play"></i> Start Timer
+                      </button>
+                      <button class="btn btn-secondary" id="btn-timer-reset">
+                        <i class="fa-solid fa-rotate-right"></i> Reset
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- PRACTICE SESSION LOGGER -->
+            <div class="card flex-col">
+              <div class="card-header">
+                <h2>Log Practice Session</h2>
+              </div>
+              <div class="card-body flex-grow flex-col justify-between">
+                <form id="practice-log-form" class="practice-form">
+                  <div class="form-group">
+                    <label for="log-week">Current Week</label>
+                    <select id="log-week" class="form-control">
+                      <!-- Dynamically populated -->
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="log-duration">Practice Duration (Minutes)</label>
+                    <input type="number" id="log-duration" class="form-control" min="1" max="180" value="15">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="log-bpm">Metronome Speed (BPM achieved)</label>
+                    <input type="number" id="log-bpm" class="form-control" min="40" max="220" placeholder="e.g. 70">
+                  </div>
+
+                  <div class="form-group">
+                    <label>Drills Practiced</label>
+                    <div class="checkbox-group" id="log-drills-checklist">
+                      <!-- Populated dynamically based on selected week -->
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="log-notes">Notes & Progress Details</label>
+                    <textarea id="log-notes" class="form-control" rows="3"
+                      placeholder="How did it feel? Any buzzes or smooth changes?"></textarea>
+                  </div>
+
+                  <button type="submit" class="btn btn-success w-full mt-4">
+                    <i class="fa-solid fa-save"></i> Save Practice Log
+                  </button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- TOOLKIT & REFERENCES -->
+        <section class="view-section" id="view-toolkit">
+          <div class="grid-layout cols-3">
+
+            <!-- PICKING PATTERN TOOLKIT -->
+            <div class="card span-2">
+              <div class="card-header">
+                <h2>Fingerpicking Pattern Toolkit</h2>
+              </div>
+              <div class="card-body">
+                <p class="text-secondary mb-4">Click a pattern to visualize and simulate the picking order (strings are
+                  counted from High E at the top to Low E at the bottom).</p>
+
+                <div class="pattern-selector-tabs">
+                  <button class="pattern-tab active" data-pattern="A">
+                    <strong>Pattern A</strong>
+                    <span>Basic Arpeggio (p-i-m-a)</span>
+                  </button>
+                  <button class="pattern-tab" data-pattern="B">
+                    <strong>Pattern B</strong>
+                    <span>Travis Bass Basis (p-i-p-m)</span>
+                  </button>
+                  <button class="pattern-tab" data-pattern="C">
+                    <strong>Pattern C</strong>
+                    <span>Pinch Pattern (p+a, i, m)</span>
+                  </button>
+                </div>
+
+                <div class="pattern-player-box mt-6">
+                  <div class="guitar-strings-visualizer" id="strings-visualizer">
+                    <div class="string-line" data-string="E_high">
+                      <span class="string-label">E (high)</span>
+                      <div class="pulse-node" id="node-e-high"></div>
+                    </div>
+                    <div class="string-line" data-string="B">
+                      <span class="string-label">B</span>
+                      <div class="pulse-node" id="node-b"></div>
+                    </div>
+                    <div class="string-line" data-string="G">
+                      <span class="string-label">G</span>
+                      <div class="pulse-node" id="node-g"></div>
+                    </div>
+                    <div class="string-line" data-string="D">
+                      <span class="string-label">D</span>
+                      <div class="pulse-node" id="node-d"></div>
+                    </div>
+                    <div class="string-line" data-string="A">
+                      <span class="string-label">A</span>
+                      <div class="pulse-node" id="node-a"></div>
+                    </div>
+                    <div class="string-line" data-string="E_low">
+                      <span class="string-label">E (low)</span>
+                      <div class="pulse-node" id="node-e-low"></div>
+                    </div>
+                  </div>
+
+                  <div class="pattern-controls mt-4">
+                    <button class="btn btn-primary" id="btn-play-pattern">
+                      <i class="fa-solid fa-play"></i> Simulate Picking Pattern
+                    </button>
+                    <span class="pattern-sequence-legend" id="pattern-sequence-legend">Sequence: Thumb (p) &rarr; Index
+                      (i) &rarr; Middle (m) &rarr; Ring (a)</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- CHORD LIBRARY CARD -->
+            <div class="card">
+              <div class="card-header">
+                <h2>Quick Chord Library</h2>
+              </div>
+              <div class="card-body">
+                <div class="chord-selector">
+                  <!-- Dynamically populated from CHORD_LIBRARY in app.js -->
+                </div>
+
+                <div class="chord-diagram-container">
+                  <div class="chord-diagram" id="chord-diagram-display">
+                    <!-- Dynamic Chord Rendering (grids and dots) -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- PRACTICE LOGS VIEW -->
+        <section class="view-section" id="view-logs">
+          <div class="card">
+            <div class="card-header flex-row justify-between align-center">
+              <h2>History Log of All Practice Sessions</h2>
+              <div class="flex-row gap-2">
+                <button class="btn btn-secondary btn-sm" id="btn-export-logs">
+                  <i class="fa-solid fa-file-export"></i> Export Data
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btn-import-logs">
+                  <i class="fa-solid fa-file-import"></i> Import Data
+                </button>
+                <button class="btn btn-danger btn-sm" id="btn-clear-logs">
+                  <i class="fa-solid fa-trash-can"></i> Clear All Logs
+                </button>
+                <input type="file" id="import-file-input" style="display: none;" accept=".json">
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date / Time</th>
+                      <th>Week</th>
+                      <th>Duration</th>
+                      <th>BPM reached</th>
+                      <th>Drills Focused</th>
+                      <th>Notes</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logs-history-tbody">
+                    <!-- Dynamic Log list -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Audio elements or notification audio -->
+  <audio id="timer-bell" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-84.wav" preload="auto"></audio>
+
+  <!-- JS Files -->
+  <script src="plan_data.js?v=1.0.1"></script>
+  <script src="app.js?v=1.0.1"></script>
+</body>
+
+</html>
